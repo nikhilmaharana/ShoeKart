@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ product.name }} - ShoeKart{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'products:product_list' %}">All Products</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row">
+    <!-- Product Images -->
+    <div class="col-md-6 mb-4">
+      <div class="mb-3">
+        <img src="https://images.unsplash.com/photo-1614682267384-8e6f34f3450b?ixlib=rb-4.0.4&auto=format&fit=crop&w=800&q=80" class="img-fluid rounded" alt="{{ product.name }}">
+      </div>
+      <!-- Thumbnails -->
+      <div class="d-flex gap-2">
+        {% for image in product.images.all %}
+        <img src="{{ image.image.url }}" class="img-thumbnail" style="width: 80px; cursor:pointer;" onclick="document.querySelector('#mainImage').src='{{ image.image.url }}'">
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Product Details -->
+    <div class="col-md-6">
+      <h2>{{ product.name }}</h2>
+      <p class="text-muted">Brand: {{ product.brand.name }}</p>
+      <h4 class="text-primary">₹{{ product.price }}</h4>
+      <p>{{ product.description }}</p>
+    <p class="text-muted">Seller: {{ product.seller.username }}</p>
+
+      <!-- Size Selection -->
+      <form method="post" action="{% url 'cart:cart_add' product.id %}">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label">Select Size</label>
+          <select class="form-select" name="size" required>
+            <option value="">Choose size</option>
+            {% for size in product.get_available_sizes %}
+            <option value="{{ size }}">{{ size }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <!-- Quantity -->
+        <div class="mb-3">
+          <label class="form-label">Quantity</label>
+          <input type="number" name="quantity" value="1" min="1" max="10" class="form-control" required>
+        </div>
+        <button class="btn btn-primary" type="submit"><i class="fas fa-shopping-cart"></i> Add to Cart</button>
+        <a href="{% url 'cart:cart_detail' %}" class="btn btn-outline-secondary ms-2"><i class="fas fa-shopping-basket"></i> View Cart</a>
+      </form>
+        {% if user.is_authenticated and user != product.seller %}
+        <!-- Size Selection -->
+        <form method="post" action="{% url 'cart:cart_add' product.id %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Select Size</label>
+            <select class="form-select" name="size" required>
+              <option value="">Select</option>
+              {% for size in product.get_available_sizes %}
+              <option value="{{ size }}">{{ size }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Quantity</label>
+            <input type="number" name="quantity" class="form-control" value="1" min="1" max="{{ product.stock }}">
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-shopping-cart"></i> Add to Cart</button>
+        </form>
+        {% elif user == product.seller %}
+        <div class="alert alert-info mt-3">You are the seller of this shoe.</div>
+        {% else %}
+        <div class="alert alert-warning mt-3">Please <a href="{% url 'accounts:login' %}">login</a> to buy this shoe.</div>
+        {% endif %}
+
+      <!-- Tabs: Description, Specifications, Reviews -->
+      <div class="mt-4">
+        <ul class="nav nav-tabs" id="productTab" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="desc-tab" data-bs-toggle="tab" data-bs-target="#desc" type="button" role="tab">Description</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="specs-tab" data-bs-toggle="tab" data-bs-target="#specs" type="button" role="tab">Specifications</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button">Reviews</button>
+          </li>
+        </ul>
+        <div class="tab-content border p-3" id="productTabContent">
+          <div class="tab-pane fade show active" id="desc" role="tabpanel">
+            <p>{{ product.description }}</p>
+          </div>
+          <div class="tab-pane fade" id="specs" role="tabpanel">
+            <ul>
+              <li><strong>Brand:</strong> {{ product.brand.name }}</li>
+              <li><strong>Category:</strong> {{ product.category.name }}</li>
+              <li><strong>Color:</strong> {{ product.color }}</li>
+              <li><strong>Sizes:</strong> {{ product.sizes }}</li>
+              <li><strong>Material:</strong> {{ product.material }}</li>
+              <li><strong>Available Stock:</strong> {{ product.stock }}</li>
+            </ul>
+          </div>
+          <div class="tab-pane fade" id="reviews" role="tabpanel">
+            <p>No reviews yet. Be the first to review this product!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Related Products -->
+      <div class="mt-5">
+        <h5>Related Products</h5>
+        <div class="row">
+          {% for rel in related_products %}
+          <div class="col-md-3 mb-3">
+            <div class="card h-100 shadow-sm">
+              <img src="https://images.unsplash.com/photo-1614682267384-8e6f34f3450b?ixlib=rb-4.0.4&auto=format&fit=crop&w=600&q=80" class="card-img-top" alt="{{ rel.name }}">
+              <div class="card-body d-flex flex-column">
+                <h6 class="card-title">{{ rel.name }}</h6>
+                <p class="text-primary fw-bold">₹{{ rel.price }}</p>
+                <a href="{% url 'products:product_detail' rel.id rel.slug %}" class="mt-auto btn btn-sm btn-outline-primary">View</a>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

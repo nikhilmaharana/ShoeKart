@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Checkout - ShoeKart{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h2 class="mb-4">Checkout</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <h4 class="mt-4">Order Summary</h4>
+    <table class="table table-bordered align-middle">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Brand</th>
+          <th>Price</th>
+          <th>Quantity</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in cart %}
+        <tr>
+          <td>{{ item.product.name }}</td>
+          <td>{{ item.product.brand.name }}</td>
+          <td>₹{{ item.product.price }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>₹{{ item.get_total_price }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="text-end">
+      <h4>Total: ₹{{ cart.get_total_price }}</h4>
+      <button type="submit" class="btn btn-success">Place Order</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

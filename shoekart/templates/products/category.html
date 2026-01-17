@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}{{ category.name }} Shoes - ShoeKart{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'products:product_list' %}">All Products</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ category.name }}</li>
+    </ol>
+  </nav>
+  <div class="row mb-4">
+    <div class="col-md-8">
+      <h2>{{ category.name }} Shoes</h2>
+      <p>{{ category.description }}</p>
+    </div>
+    <div class="col-md-4 text-end">
+      {% if category.image %}
+      <img src="{{ category.image.url }}" class="img-fluid rounded" alt="{{ category.name }}" style="max-height: 120px;">
+      {% endif %}
+    </div>
+  </div>
+  <div class="row">
+    {% for product in products %}
+    <div class="col-md-3 mb-4">
+      <div class="card h-100">
+        {% if product.get_main_image %}
+        <img src="{{ product.get_main_image.image.url }}" class="card-img-top" alt="{{ product.name }}">
+        {% endif %}
+        <div class="card-body d-flex flex-column">
+          <h5 class="card-title">{{ product.name }}</h5>
+          <p class="card-text">{{ product.brand.name }}</p>
+          <p class="text-primary fw-bold mb-3">₹{{ product.price }}</p>
+          <div class="mt-auto d-flex justify-content-between align-items-center">
+            <a href="{{ product.get_absolute_url }}" class="btn btn-sm btn-outline-primary">View</a>
+            <a href="{% url 'cart:cart_add' product.id %}" class="btn btn-sm btn-primary"><i class="fas fa-shopping-cart"></i> Shop Now</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+      <h4>No products found in this category.</h4>
+    </div>
+    {% endfor %}
+  </div>
+  <!-- Pagination -->
+  <nav>
+    <ul class="pagination justify-content-center">
+      {% if products.has_previous %}
+      <li class="page-item">
+        <a class="page-link" href="?page={{ products.previous_page_number }}">Previous</a>
+      </li>
+      {% endif %}
+      {% for num in products.paginator.page_range %}
+      <li class="page-item {% if products.number == num %}active{% endif %}">
+        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+      </li>
+      {% endfor %}
+      {% if products.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="?page={{ products.next_page_number }}">Next</a>
+      </li>
+      {% endif %}
+    </ul>
+  </nav>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Your Cart - ShoeKart{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h2 class="mb-4">Your Shopping Cart</h2>
+  {% if cart_items %}
+    <table class="table table-bordered align-middle">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Brand</th>
+          <th>Price</th>
+          <th>Quantity</th>
+          <th>Total</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in cart_items %}
+        <tr>
+          <td>
+            <a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+            {% if item.product.get_main_image %}
+              <img src="{{ item.product.get_main_image.image.url }}" alt="{{ item.product.name }}" style="height:50px;">
+            {% endif %}
+          </td>
+          <td>{{ item.product.brand.name }}</td>
+          <td>₹{{ item.product.price }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>₹{{ item.get_total_price }}</td>
+          <td>
+            <form method="post" action="{% url 'cart:cart_remove' item.product.id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="text-end">
+      <h4>Total: ₹{{ cart.get_total_price }}</h4>
+      <a href="{% url 'orders:order_create' %}" class="btn btn-success">Proceed to Checkout</a>
+    </div>
+  {% else %}
+    <p>Your cart is empty.</p>
+    <a href="/products/" class="btn btn-primary">Continue Shopping</a>
+  {% endif %}
+</div>
+{% endblock %}

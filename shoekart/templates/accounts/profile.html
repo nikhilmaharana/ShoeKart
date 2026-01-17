@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Profile - ShoeKart{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <h2 class="mb-4">My Profile</h2>
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">{{ user.username }}</h5>
+          <p class="card-text">Email: {{ user.email }}</p>
+          {% if user.profile %}
+          <p class="card-text">Phone: {{ user.profile.phone }}</p>
+          <p class="card-text">Address: {{ user.profile.get_full_address }}</p>
+          {% endif %}
+          <a href="{% url 'accounts:edit_profile' %}" class="btn btn-primary">Edit Profile</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

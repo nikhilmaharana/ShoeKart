@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Search Results - ShoeKart{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h2 class="mb-4">Search Results{% if query %} for "{{ query }}"{% endif %}</h2>
+  {% if products %}
+    <div class="row">
+      {% for product in products %}
+        <div class="col-md-3 mb-4">
+          <div class="card h-100">
+            <a href="{{ product.get_absolute_url }}">
+              {% if product.get_main_image %}
+                <img src="{{ product.get_main_image.image.url }}" class="card-img-top" alt="{{ product.name }}">
+              {% else %}
+                <img src="/static/images/no-image.png" class="card-img-top" alt="No image">
+              {% endif %}
+            </a>
+            <div class="card-body">
+              <h5 class="card-title">{{ product.name }}</h5>
+              <p class="card-text">{{ product.brand.name }}<br>₹{{ product.price }}</p>
+              <a href="{{ product.get_absolute_url }}" class="btn btn-outline-primary btn-sm">View</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>No products found matching your search.</p>
+  {% endif %}
+</div>
+{% endblock %}

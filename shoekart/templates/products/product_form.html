@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Add Shoe for Sale - ShoeKart{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h2 class="mb-4">Add Shoe for Sale</h2>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <h5>Product Images</h5>
+    {{ formset.management_form }}
+    {% for image_form in formset %}
+      <div class="mb-3">{{ image_form.as_p }}</div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">Add Shoe</button>
+  </form>
+</div>
+{% endblock %}
